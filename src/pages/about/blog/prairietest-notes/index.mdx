@@ -1,0 +1,78 @@
+import {
+  BlogMarkdownLayout,
+  BlogImage,
+} from "../../../../components/BlogMarkdownLayout";
+
+import staffNotesIllustration from "./staff-notes-illustration.png";
+
+export const meta = {
+  title: "Notes where you need them in PrairieTest",
+  date: "2026-12-07T00:00:00-06:00",
+  author: "Luise Bastos",
+  tags: ["Release"],
+  summary: "Keep exam-day details close to the people and places they concern.",
+  excerpt:
+    "Staff notes in PrairieTest help course and testing center staff keep track of the details behind an exam.",
+};
+
+Every exam comes with details that don't fit into a time slot or a room assignment. A student needs a particular workstation. A seat is out of service until a repair ticket closes. The next proctor needs to know about something that happened earlier in the session.
+
+PrairieTest now has **staff notes**, so you can keep those details right next to the student, exam, session, or seat they're about.
+
+<BlogImage
+  src={staffNotesIllustration}
+  alt="Scout at a testing center proctor desk, holding a note beside a session reservations screen, with a session handoff board and an out-of-service workstation behind him"
+  full
+/>
+
+## Where notes go
+
+You can add notes to courses, exams, students, reservations, seats, locations, and sessions. For example:
+
+- **Courses and exams:** an instructor contact, or a reminder about permitted materials.
+- **Students:** a workstation setup to have ready before they arrive.
+- **Reservations:** something that happened during one visit and needs a follow-up.
+- **Sessions:** a planned fire drill, or a handoff to the next proctor.
+- **Seats and locations:** an open repair ticket, or instructions for setting up a room.
+
+Notes are context, not settings. They don't change a reservation, grant an accommodation, or enforce an exam policy. Those still live in their usual places in PrairieTest.
+
+## Adding and finding notes
+
+Choose **+ Add note** from a row's actions menu. Once something has notes, a sticky-note icon shows up beside it. Click the icon to read the notes or add another, without leaving the page.
+
+{/* Screenshot: row actions menu and a note icon, using fictional data. */}
+
+## Notes during a session
+
+The session reservations view shows note icons next to each student, course, exam, and seat, so proctors can check the context as they go.
+
+Student notes and reservation notes are kept separate on purpose. Use a student note for something that matters every visit, like a setup need. Use a reservation note for something about one particular sitting.
+
+{/* Screenshot: session reservations view with distinct student and reservation notes. */}
+
+## Who sees what
+
+Course staff and testing center staff each have their own notes. A course's notes are visible to that course's staff, and a center's notes are visible to that center's staff. Students never see staff notes.
+
+This holds even when both teams are looking at the same student or exam. A course note isn't a message to the testing center, so if the other team needs to know something, tell them directly.
+
+## Keeping notes current
+
+Each note shows who wrote it, when, and whether it's been edited. You can edit or delete your own notes, and staff with the Owner role can manage everyone's notes in their course or center. When an instruction goes stale, update it or delete it.
+
+{/* Screenshot: notes dialog showing attribution and edit controls. */}
+
+## Try it out
+
+Staff notes are available now. If you have a workflow where notes help (or could help more), let us know on [Slack](/slack).
+
+{/* Request: https://github.com/PrairieLearn/PrairieTest-feedback/issues/53 */}
+
+{/* Schema: https://github.com/PrairieLearnInc/PrairieTest/pull/3194 · Data layer: #3195 · API: #3202 · UI: #3199 */}
+
+{/* Before merging: confirm which targets course staff can add notes to (sessions/reservations were unresolved), final icon placement, permissions, and attribution; capture screenshots; confirm availability, date, and author. */}
+
+export default ({ children }) => (
+  <BlogMarkdownLayout meta={meta}>{children}</BlogMarkdownLayout>
+);
