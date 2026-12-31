@@ -25,9 +25,9 @@ export function ScoutVideo() {
 }
 
 const QUESTION_VARIANTS = [
-  { variant: 1, article: "A", mass: "12 kg", stiffness: "30 N/m" },
-  { variant: 2, article: "An", mass: "8 kg", stiffness: "20 N/m" },
-  { variant: 3, article: "A", mass: "15 kg", stiffness: "40 N/m" },
+  { variant: 1, mass: 12, stiffness: 48, coils: 6, wireWidth: 1.9 },
+  { variant: 2, mass: 4, stiffness: 100, coils: 4, wireWidth: 3.4 },
+  { variant: 3, mass: 20, stiffness: 20, coils: 9, wireWidth: 1.1 },
 ];
 
 const QUIZ_SCORES = [88, 84, 81, 61, 83];
@@ -62,91 +62,118 @@ const DUE_DATES = [
   },
 ];
 
+const WALL_X = 8;
+const BLOCK_X = 110;
+const FLOOR_Y = 76;
+
+/** A heavier block is bigger, and a stiffer spring has thicker wire and fewer coils. */
+function SpringFigure({
+  mass,
+  stiffness,
+  coils,
+  wireWidth,
+}: {
+  mass: number;
+  stiffness: number;
+  coils: number;
+  wireWidth: number;
+}) {
+  const blockSize = 12 + 12.5 * Math.sqrt(mass);
+  const springY = FLOOR_Y - Math.max(blockSize / 2, 17);
+  const coilStartX = WALL_X + 12;
+  const coilEndX = BLOCK_X - 12;
+  const halfCoilWidth = (coilEndX - coilStartX) / (coils * 2);
+  const springPoints = [
+    [WALL_X, springY],
+    [coilStartX, springY],
+    ...Array.from({ length: coils * 2 }, (_, i) => [
+      coilStartX + halfCoilWidth * (i + 0.5),
+      springY + (i % 2 === 0 ? -10 : 10),
+    ]),
+    [coilEndX, springY],
+    [BLOCK_X, springY],
+  ]
+    .map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`)
+    .join(" ");
+
+  return (
+    <svg
+      viewBox="0 0 194 82"
+      className={styles.springSvg}
+      role="img"
+      aria-label={`Block of mass ${mass} kg attached to a spring of stiffness ${stiffness} N/m`}
+    >
+      {/* Wall & floor */}
+      <polyline
+        points={`${WALL_X},10 ${WALL_X},${FLOOR_Y} 186,${FLOOR_Y}`}
+        fill="none"
+        stroke="var(--bs-secondary)"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <polyline
+        points={springPoints}
+        fill="none"
+        stroke="var(--bs-secondary)"
+        strokeWidth={wireWidth}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <text
+        x={(WALL_X + BLOCK_X) / 2}
+        y={(springY - 18).toFixed(1)}
+        textAnchor="middle"
+        fontSize="11.5"
+        fontWeight="600"
+        fill="var(--bs-primary)"
+      >
+        {stiffness} N/m
+      </text>
+      {/* Mass block */}
+      <rect
+        x={BLOCK_X}
+        y={(FLOOR_Y - blockSize - 0.8).toFixed(1)}
+        width={blockSize.toFixed(1)}
+        height={blockSize.toFixed(1)}
+        rx="4"
+        fill="var(--bs-body-bg)"
+        stroke="var(--bs-primary)"
+        strokeWidth="1.6"
+      />
+      <text
+        x={(BLOCK_X + blockSize / 2).toFixed(1)}
+        y={(FLOOR_Y - blockSize / 2 + 3.4).toFixed(1)}
+        textAnchor="middle"
+        fontSize="11.5"
+        fontWeight="600"
+        fill="var(--bs-primary)"
+      >
+        {mass} kg
+      </text>
+    </svg>
+  );
+}
+
 function RandomizedQuestion() {
   const [variantIdx, setVariantIdx] = useState(0);
-  const v = QUESTION_VARIANTS[variantIdx];
+  const { variant, ...figure } = QUESTION_VARIANTS[variantIdx];
 
   return (
     <>
       <div className={styles.outcomeHeader}>
         <span className={styles.outcomeTitle}>Question 1 of 5</span>
         <span className={styles.note} aria-live="polite">
-          Variant {v.variant}
+          Variant {variant}
         </span>
       </div>
       <div className="mt-2">
-        {v.article} <span className={styles.highlight}>{v.mass}</span> block is
+        A <span className={styles.highlight}>{figure.mass} kg</span> block is
         attached to a spring with stiffness{" "}
-        <span className={styles.highlight}>{v.stiffness}</span>. Find its
-        angular frequency.
+        <span className={styles.highlight}>{figure.stiffness} N/m</span>. Find
+        its angular frequency.
       </div>
-      <svg
-        viewBox="0 0 240 66"
-        className={styles.springSvg}
-        role="img"
-        aria-label={`Block of mass ${v.mass} attached to a spring of stiffness ${v.stiffness}`}
-      >
-        {/* Wall & floor */}
-        <line
-          x1="22"
-          y1="14"
-          x2="22"
-          y2="54"
-          stroke="var(--bs-secondary)"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-        />
-        <line
-          x1="22"
-          y1="54"
-          x2="218"
-          y2="54"
-          stroke="var(--bs-secondary)"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-        />
-        {/* Stiffness label */}
-        <text
-          x="76"
-          y="19"
-          textAnchor="middle"
-          fontSize="10.5"
-          fontWeight="600"
-          fill="var(--bs-primary)"
-        >
-          {v.stiffness}
-        </text>
-        {/* Spring coil */}
-        <polyline
-          points="22,38 38,38 45,28 57,48 69,28 81,48 93,28 105,48 112,38 128,38"
-          fill="none"
-          stroke="var(--bs-secondary)"
-          strokeWidth="1.65"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-        {/* Mass block */}
-        <rect
-          x="128"
-          y="23"
-          width="62"
-          height="30"
-          rx="5"
-          fill="var(--bs-body-bg)"
-          stroke="var(--bs-primary)"
-          strokeWidth="1.6"
-        />
-        <text
-          x="159"
-          y="42"
-          textAnchor="middle"
-          fontSize="11.5"
-          fontWeight="600"
-          fill="var(--bs-primary)"
-        >
-          {v.mass}
-        </text>
-      </svg>
+      <SpringFigure {...figure} />
       <button
         type="button"
         className={styles.newVariantBtn}
